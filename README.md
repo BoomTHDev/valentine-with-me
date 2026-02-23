@@ -1,36 +1,93 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 💌 Valentine Not Say No
 
-## Getting Started
+เว็บ Valentine's Day แบบ interactive — ถามว่า "Will you be my Valentine?" พร้อมปุ่ม **Yes** ที่โตขึ้นเรื่อยๆ และปุ่ม **No** ที่หนีไปทุกครั้งที่จะกด 😈
 
-First, run the development server:
+## ✨ Features
+
+| Feature               | รายละเอียด                                                                          |
+| --------------------- | ----------------------------------------------------------------------------------- |
+| 🏃 ปุ่ม No หนีได้     | hover/touch ครั้งแรก → ปุ่มหลุดออกจากตำแหน่งเดิม แล้ว teleport ไปมุมต่างๆ ของหน้าจอ |
+| 📈 ปุ่ม Yes โตขึ้น    | ทุกครั้งที่พยายามกด No → ปุ่ม Yes จะใหญ่ขึ้น (6 ระดับ)                              |
+| 🎊 Celebration Screen | กด Yes → แสดง confetti animation + ข้อความยินดี                                     |
+| 💕 Floating Hearts    | หัวใจลอยขึ้นจากล่างจอเป็น background animation (CSS-only, zero JS)                  |
+| 📱 Responsive         | ใช้ได้ทุกขนาดหน้าจอ (375px → 1440px+)                                               |
+| ♿ Accessible         | รองรับ keyboard navigation, focus-visible, aria-labels, prefers-reduced-motion      |
+| 🔗 OG Image           | สร้าง OpenGraph image แบบ dynamic ผ่าน `next/og` สำหรับ social sharing              |
+
+## 🎨 Design System
+
+- **Style** — Claymorphism (soft 3D, chunky, bubbly)
+- **Typography** — Fredoka (headings) + Nunito (body)
+- **Colors** — Rose palette + Lavender accent
+- **Animation** — GPU-accelerated (`transform`/`opacity`), respects `prefers-reduced-motion`
+
+## 🛠 Tech Stack
+
+- **Next.js 16** (App Router, React Server Components)
+- **React 19**
+- **TypeScript**
+- **Vanilla CSS** (ไม่ใช้ CSS framework)
+
+## 🚀 Getting Started
 
 ```bash
+# Install dependencies
+npm install
+
+# Run development server
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+
+# Build for production
+npm run build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+เปิด [http://localhost:3000](http://localhost:3000) เพื่อดูผลลัพธ์
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 📁 Project Structure
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+src/app/
+├── _components/
+│   ├── FloatingHearts.tsx    # Server Component — static hearts animation (CSS-only)
+│   └── ValentineCardClient.tsx # Client Component — interactive card + celebration
+├── page.tsx                  # Server Component — compose RSC + client boundary
+├── layout.tsx                # Root layout — fonts, metadata, viewport
+├── globals.css               # Design system (claymorphism tokens, keyframes, responsive)
+├── error.tsx                 # Error boundary (client component)
+├── global-error.tsx          # Root error boundary (includes <html>/<body>)
+├── not-found.tsx             # Custom 404 page
+├── opengraph-image.tsx       # Dynamic OG image via next/og
+└── robots.ts                 # SEO robots.txt
+```
 
-## Learn More
+## 📐 Architecture
 
-To learn more about Next.js, take a look at the following resources:
+```
+                    ┌──────────────────┐
+                    │   layout.tsx     │  RSC — fonts, metadata
+                    │   (Server)       │
+                    └────────┬─────────┘
+                             │
+                    ┌────────┴─────────┐
+                    │    page.tsx       │  RSC — compose components
+                    │    (Server)       │
+                    └──┬───────────┬───┘
+                       │           │
+          ┌────────────┴──┐  ┌────┴────────────────┐
+          │ FloatingHearts│  │ ValentineCardClient  │
+          │   (Server)    │  │     (Client)         │
+          │  CSS-only     │  │  useState, events    │
+          └───────────────┘  └──────────────────────┘
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+> RSC boundary แยกเฉพาะส่วนที่ต้อง interactive (`ValentineCardClient`) — ลด JS bundle ที่ส่งไป browser
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## 🔧 Environment Variables
 
-## Deploy on Vercel
+| Variable               | Description                    | Default                  |
+| ---------------------- | ------------------------------ | ------------------------ |
+| `NEXT_PUBLIC_BASE_URL` | Production URL สำหรับ OG image | `https://localhost:3000` |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## 📄 License
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+MIT

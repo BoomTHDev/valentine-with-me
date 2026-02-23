@@ -1,26 +1,522 @@
-@import "tailwindcss";
+/* No external CSS framework — vanilla CSS design system */
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   ui-ux-pro-max Design System — Valentine Project
+   Style:      Claymorphism (styles.csv Row 9) — "playful, toy-like, bubbly"
+   Colors:     Dating App + Beauty/Spa blend (colors.csv Row 30 + 34)
+   Typography: Playful Creative — Fredoka + Nunito (typography.csv Row 6)
+───────────────────────────────────────────────────────────────────────────── */
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* ── Fonts */
+  --font-fredoka: "Fredoka", sans-serif;
+  --font-nunito: "Nunito", sans-serif;
+
+  /* ── Color palette (Dating App rose + Beauty lavender accent) */
+  --rose-900: #881337;
+  --rose-700: #be123c;
+  --rose-500: #e11d48;
+  --rose-400: #fb7185;
+  --rose-200: #fecdd3;
+  --rose-100: #ffe4e6;
+  --rose-50: #fff1f2;
+  --lavender-600: #7c3aed;
+  --lavender-500: #8b5cf6;
+  --lavender-300: #c4b5fd;
+  --lavender-100: #ede9fe;
+  --gold: #f59e0b;
+  --text-primary: #9f1239;
+  --text-body: #be4d70;
+  --text-muted: #e879a0;
+
+  /* ── Claymorphism tokens (styles.csv Row 9) */
+  --radius-card: 28px;
+  --radius-btn: 999px; /* pill */
+  --clay-border: 3px solid rgba(251, 113, 133, 0.65);
+
+  /* Card: inner highlight + outer depth */
+  --clay-shadow-card:
+    inset -3px -3px 8px rgba(255, 255, 255, 0.8),
+    inset 0 2px 6px rgba(255, 255, 255, 0.4),
+    0 8px 32px rgba(225, 29, 72, 0.18), 0 2px 8px rgba(225, 29, 72, 0.1);
+
+  /* Yes button depth */
+  --clay-shadow-yes:
+    inset -2px -3px 6px rgba(255, 255, 255, 0.45),
+    inset 0 2px 5px rgba(255, 255, 255, 0.3), 0 6px 20px rgba(225, 29, 72, 0.35);
+
+  /* No button depth (lavender) */
+  --clay-shadow-no:
+    inset -2px -2px 5px rgba(255, 255, 255, 0.55),
+    0 4px 14px rgba(139, 92, 246, 0.25);
+
+  /* ── Motion */
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-micro: 150ms;
+  --dur-med: 250ms;
+  --dur-enter: 550ms;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* ─── Reset & Base ─────────────────────────────────────────────────────────── */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-nunito), sans-serif;
+  font-size: 16px; /* ux-guidelines: min 16px on mobile */
+  line-height: 1.6; /* ux-guidelines: 1.5-1.75 for body */
+  background: linear-gradient(
+    150deg,
+    #ffe4ec 0%,
+    #ffcce0 25%,
+    #ffb3d1 65%,
+    #f9a8d4 100%
+  );
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+/* Subtle dot grid overlay */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image: radial-gradient(
+    circle,
+    rgba(255, 105, 157, 0.12) 1px,
+    transparent 1px
+  );
+  background-size: 36px 36px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ─── Keyframes ─────────────────────────────────────────────────────────────── */
+
+@keyframes float-up {
+  0% {
+    transform: translateY(0) rotate(0deg) scale(1);
+    opacity: 0.85;
+  }
+  50% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translateY(-110vh) rotate(360deg) scale(0.4);
+    opacity: 0;
+  }
+}
+
+@keyframes bounce-in {
+  0% {
+    transform: scale(0.3) rotate(-8deg);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.08) rotate(2deg);
+    opacity: 1;
+  }
+  80% {
+    transform: scale(0.97) rotate(-0.5deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+/* Clay button entrance — same spring bounce */
+@keyframes clay-bounce {
+  0% {
+    transform: scale(0.2) translateY(28px);
+    opacity: 0;
+  }
+  65% {
+    transform: scale(1.1) translateY(-4px);
+    opacity: 1;
+  }
+  82% {
+    transform: scale(0.97) translateY(1px);
+  }
+  100% {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes pulse-heart {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.16);
+  }
+  55% {
+    transform: scale(1.22);
+  }
+}
+
+@keyframes yes-glow {
+  0%,
+  100% {
+    box-shadow: var(--clay-shadow-yes);
+  }
+  50% {
+    box-shadow:
+      var(--clay-shadow-yes),
+      0 0 24px rgba(225, 29, 72, 0.45),
+      0 0 48px rgba(225, 29, 72, 0.18);
+  }
+}
+
+@keyframes jelly-pop {
+  0% {
+    transform: scale(1);
+  }
+  25% {
+    transform: scale(1.14, 0.88);
+  }
+  55% {
+    transform: scale(0.94, 1.1);
+  }
+  80% {
+    transform: scale(1.04, 0.98);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes confetti-pop {
+  0% {
+    transform: scale(0) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.8) rotate(720deg);
+    opacity: 0;
+  }
+}
+
+@keyframes slide-in-up {
+  from {
+    transform: translateY(32px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes text-shimmer {
+  0% {
+    background-position: -200% center;
+  }
+  100% {
+    background-position: 200% center;
+  }
+}
+
+/* ─── Animation helpers ─────────────────────────────────────────────────────── */
+
+.animate-bounce-in {
+  animation: bounce-in var(--dur-enter) var(--spring) forwards;
+}
+
+.animate-slide-up {
+  animation: clay-bounce 0.55s var(--spring) forwards;
+}
+
+/* ux-guidelines: prefers-reduced-motion — disable all motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* ─── Valentine Card (Claymorphism) ─────────────────────────────────────────── */
+
+.valentine-card {
+  /* Soft clay gradient background */
+  background: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(255, 240, 247, 0.92) 100%
+  );
+  border-radius: var(--radius-card);
+  border: var(--clay-border);
+  box-shadow: var(--clay-shadow-card);
+  /* Inner rim highlight — key claymorphism trait */
+  outline: 4px solid rgba(255, 255, 255, 0.65);
+  outline-offset: -10px;
+  padding: 3rem 2.8rem;
+  text-align: center;
+  position: relative;
+  z-index: 1;
+  max-width: 460px;
+  width: calc(100% - 2rem);
+}
+
+/* ─── Typography ─────────────────────────────────────────────────────────────── */
+
+.title-text {
+  font-family: var(--font-fredoka), sans-serif;
+  font-weight: 600;
+  font-size: clamp(1.6rem, 5vw, 2.4rem);
+  /* Shimmer gradient text */
+  background: linear-gradient(
+    135deg,
+    var(--rose-500),
+    var(--rose-700),
+    var(--rose-400),
+    var(--rose-500)
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: text-shimmer 3.5s linear infinite;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-wrap: balance; /* guidelines: prevent widows on headings */
+  margin-bottom: 0.4rem;
+}
+
+.subtitle {
+  font-family: var(--font-nunito), sans-serif;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--text-body);
+  margin-bottom: 1.6rem;
+}
+
+.question-text {
+  font-family: var(--font-fredoka), sans-serif;
+  font-weight: 500;
+  font-size: clamp(1.4rem, 4.5vw, 2rem);
+  color: var(--rose-700);
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+  text-wrap: balance; /* guidelines: prevent widows */
+  margin-bottom: 2rem;
+}
+
+/* ─── Pulsing Heart Emoji ──────────────────────────────────────────────────── */
+
+.heart-big {
+  font-size: 4rem;
+  display: inline-block;
+  animation: pulse-heart 1.5s ease-in-out infinite;
+  margin-bottom: 0.8rem;
+  filter: drop-shadow(0 4px 14px rgba(225, 29, 72, 0.4));
+}
+
+/* ─── Buttons ─────────────────────────────────────────────────────────────── */
+
+/* YES — rose/pink clay button */
+.btn-yes {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px; /* ux-guidelines: 44px min touch target */
+  background: linear-gradient(145deg, #fb7185 0%, #e11d48 50%, #be123c 100%);
+  color: #fff;
+  font-family: var(--font-fredoka), sans-serif;
+  font-weight: 600;
+  font-size: 1.2rem;
+  letter-spacing: 0.03em;
+  padding: 0.85rem 2.4rem;
+  border: 3px solid rgba(190, 18, 60, 0.45);
+  border-radius: var(--radius-btn);
+  cursor: pointer; /* ux-guidelines: cursor-pointer on all clickable */
+  touch-action: manipulation; /* guidelines: no double-tap zoom delay */
+  -webkit-tap-highlight-color: transparent; /* custom visual feedback via box-shadow */
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--clay-shadow-yes);
+  animation: yes-glow 2.5s ease-in-out infinite;
+  transition:
+    transform var(--dur-micro) var(--spring),
+    box-shadow var(--dur-micro) ease;
+}
+
+/* Glossy top highlight — clay sheen */
+.btn-yes::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 48%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.32), transparent);
+  border-radius: var(--radius-btn) var(--radius-btn) 60% 60%;
+  pointer-events: none;
+}
+
+.btn-yes:hover {
+  transform: translateY(-3px) scale(1.05);
+  filter: brightness(1.06);
+  box-shadow:
+    var(--clay-shadow-yes),
+    0 14px 32px rgba(225, 29, 72, 0.42);
+}
+
+.btn-yes:active {
+  transform: scale(0.95) translateY(1px);
+  filter: brightness(0.97);
+  animation: jelly-pop 0.35s var(--spring);
+}
+
+/* ux-guidelines: visible focus ring for keyboard nav */
+.btn-yes:focus-visible {
+  outline: 3px solid var(--rose-400);
+  outline-offset: 4px;
+}
+
+/* NO — lavender clay button (visually distinct from Yes) */
+.btn-no {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px; /* ux-guidelines: 44px+ touch target */
+  min-width: 100px;
+  background: linear-gradient(145deg, #f3f0ff 0%, #ede9fe 100%);
+  color: var(--lavender-600);
+  font-family: var(--font-fredoka), sans-serif;
+  font-weight: 500;
+  font-size: 1rem;
+  letter-spacing: 0.03em;
+  padding: 0.7rem 1.8rem;
+  border: 3px solid rgba(167, 139, 250, 0.6);
+  border-radius: var(--radius-btn);
+  cursor: pointer; /* ux-guidelines: cursor-pointer */
+  touch-action: manipulation; /* guidelines: no double-tap zoom delay */
+  -webkit-tap-highlight-color: transparent;
+  box-shadow: var(--clay-shadow-no);
+  overflow: hidden; /* clip the ::before sheen */
+  transition:
+    transform 0.18s var(--spring),
+    box-shadow var(--dur-med) ease;
+  user-select: none;
+  pointer-events: auto;
+  white-space: nowrap;
+  position: relative; /* for ::before sheen */
+}
+
+.btn-no::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 45%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.45), transparent);
+  border-radius: var(--radius-btn) var(--radius-btn) 60% 60%;
+  pointer-events: none;
+}
+
+.btn-no:hover {
+  background: linear-gradient(145deg, #ede9fe, #ddd6fe);
+  box-shadow:
+    var(--clay-shadow-no),
+    0 6px 18px rgba(139, 92, 246, 0.35);
+}
+
+.btn-no:focus-visible {
+  outline: 3px solid var(--lavender-500);
+  outline-offset: 4px;
+}
+
+/* ─── Floating Hearts ─────────────────────────────────────────────────────── */
+
+.hearts-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.floating-heart {
+  position: absolute;
+  bottom: -50px;
+  animation: float-up linear infinite;
+  opacity: 0;
+  filter: drop-shadow(0 2px 4px rgba(225, 29, 72, 0.18));
+}
+
+/* ─── Celebration Screen ──────────────────────────────────────────────────── */
+
+.celebration-screen {
+  text-align: center;
+  position: relative;
+  z-index: 1;
+  animation: bounce-in 0.7s var(--spring) forwards;
+}
+
+.celebration-title {
+  font-family: var(--font-fredoka), sans-serif;
+  font-weight: 600;
+  font-size: clamp(2.4rem, 7vw, 3.8rem);
+  background: linear-gradient(
+    135deg,
+    var(--rose-500),
+    var(--rose-700),
+    var(--rose-400),
+    var(--rose-500)
+  );
+  background-size: 300% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: text-shimmer 2s linear infinite;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  margin-bottom: 0.8rem;
+}
+
+.celebration-subtitle {
+  font-family: var(--font-nunito), sans-serif;
+  font-size: 1.1rem;
+  line-height: 1.55;
+  color: var(--text-body);
+  font-weight: 600;
+}
+
+/* ─── Responsive ──────────────────────────────────────────────────────────── */
+
+@media (max-width: 480px) {
+  .valentine-card {
+    padding: 2rem 1.5rem;
+    border-radius: 22px;
+    outline-offset: -6px;
+  }
+
+  .heart-big {
+    font-size: 3rem;
+  }
 }
